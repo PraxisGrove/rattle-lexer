@@ -1,0 +1,6 @@
+{
+  "name": "rattle_lexer_formal",
+  "mounts": {
+    "std": "../.antt-std"
+  }
+}

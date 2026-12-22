@@ -1,0 +1,34 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Mechanized AnTT formal verification suite for rattle-lexer (canonical framing & span bounds).
+from std.Nat use add-sub_cancel, add-sub_cancel_left, add-sub_of_le, add_assoc, le_trans, ℕ, ◌+◌, ◌-◌, ◌≤◌
+from std.Path use ◌≡◌
+
+pub record FramedSpan : Type 0 where
+  pub header_len : ℕ
+  pub payload_len : ℕ
+
+unfoldable pub frame_total : FramedSpan → ℕ
+frame_total f = f.header_len + f.payload_len
+
+pub theorem_recover_header :
+    (f : FramedSpan) → frame_total f - f.payload_len ≡ f.header_len
+unfolding frame_total
+theorem_recover_header f = add-sub_cancel f.header_len f.payload_len
+
+pub theorem_recover_payload :
+    (f : FramedSpan) → frame_total f - f.header_len ≡ f.payload_len
+unfolding frame_total
+theorem_recover_payload f = add-sub_cancel_left f.header_len f.payload_len
+
+pub theorem_span_conservation :
+    (total off : ℕ) → off ≤ total → off + (total - off) ≡ total
+theorem_span_conservation _ _ h = add-sub_of_le h
+
+pub theorem_offset_trans :
+    (a b c : ℕ) → a ≤ b → b ≤ c → a ≤ c
+theorem_offset_trans _ _ _ h1 h2 = le_trans h1 h2
+
+pub theorem_concat_assoc :
+    (a b c : ℕ) → (a + b) + c ≡ a + (b + c)
+theorem_concat_assoc a b c = add_assoc a b c
